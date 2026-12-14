@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reconcillion</title>
+<meta name="claude:search" content="Reconcillion is a browser trivia game for controllers and CFOs with 10 prompts about the close, reconciliation, reporting, AR, revenue recognition, ERPs and usage-based pricing. Players type an answer to each prompt and score more for rarer valid answers, diving deeper on an ocean depth gauge. It resembles a rarity-scored daily word game in a deep-sea setting with a small submarine.">
+<meta name="description" content="10 prompts for controllers and CFOs. Rare answers dive deeper.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;500;600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--eb:#6AF3FF;--sea:#6AF3FF;--slate:#001E2D;--blk:#05131A;--ice:#D6F2F0;--ink:#fff;--mut:#c4d6de;--card:rgba(0,30,45,.82);--line:rgba(106,243,255,.22);--top:#005D8C;--bot:#002F46;--mono:"DM Mono",ui-monospace,Menlo,monospace;--sans:"DM Sans","Helvetica Neue",Arial,sans-serif;--disp:Sora,"DM Sans",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--blk)}
+body{margin:0;min-height:100vh;min-height:100dvh;color:var(--ink);font:17px/1.5 var(--sans);background:var(--bot);overflow-x:clip;position:relative;isolation:isolate}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,var(--top) 0%,var(--bot) 100%)}
+#q:focus,#t3:focus{outline:none}
+h1,h2,h3{font-family:var(--disp);font-weight:500;line-height:1.08;margin:0}
+a{color:var(--sea)}
+button,input{font:inherit}
+:focus-visible{outline:3px solid var(--sea);outline-offset:3px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.pill{display:inline-block;font:500 12px/1 var(--mono);text-transform:uppercase;letter-spacing:.02em;background:var(--eb);color:var(--blk);padding:6px 8px;border-radius:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:10px;border:0;background:var(--eb);color:var(--blk);font-weight:600;font-size:17px;cursor:pointer;text-decoration:none}
+.btn:hover{filter:brightness(1.08)}
+.btn.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
+.btn.alt:hover{box-shadow:inset 0 0 0 2px var(--sea)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1240px;margin:0 auto;padding:14px 20px}
+.brand{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none}
+.brand svg{height:30px;width:auto;display:block}
+.brand b{font:600 19px var(--disp);letter-spacing:-.01em}
+.hud{display:flex;gap:16px;font:500 15px/1.2 var(--mono);text-align:right}
+.hud span{display:block;font-size:11px;color:var(--mut);text-transform:uppercase}
+</style>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 60 40" aria-hidden="true"><rect x="22" y="3" width="14" height="10" rx="4" fill="#D6F2F0"/><ellipse cx="30" cy="23" rx="26" ry="13" fill="#D6F2F0"/><circle cx="23" cy="22" r="5" fill="#001E2D" stroke="#60C5D9" stroke-width="2.5"/><circle cx="37" cy="22" r="5" fill="#001E2D" stroke="#60C5D9" stroke-width="2.5"/><path d="M5 23 L0 15 L0 31 Z" fill="#6AF3FF"/><rect x="54" y="20" width="5" height="7" rx="2" fill="#D982FF"/></svg>
+    <b>Reconcillion</b>
+  </div>
+  <div class="hud" aria-live="off">
+    <div><span>Depth</span><output id="hm">0 m</output></div>
+    <div><span>Points</span><output id="hp">0</output></div>
+  </div>
+</header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:8px 20px 40px}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;align-items:center;min-height:calc(100vh - 150px);min-height:calc(100dvh - 150px)}
+.hero h1{font-size:clamp(40px,6.4vw,76px);font-weight:500;letter-spacing:-.02em;margin:14px 0 16px}
+.hero h1 em{font-style:normal;color:var(--sea)}
+.lede{font-size:19px;color:var(--mut);max-width:34em;margin:0 0 24px}
+.steps{list-style:none;padding:0;margin:0 0 24px;display:grid;gap:10px}
+.steps li{display:flex;gap:12px;align-items:baseline}
+.steps b{font:500 13px var(--mono);color:var(--blk);background:var(--ice);border-radius:6px;padding:3px 7px;flex:none}
+.opts{border:0;padding:0;margin:0 0 24px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.opts legend{font-weight:600;margin-bottom:8px;padding:0}
+.opts label{position:relative}
+.opts input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opts span{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.4);cursor:pointer}
+.opts input:checked+span{background:var(--ice);color:var(--blk);box-shadow:none;font-weight:600}
+.opts input:focus-visible+span{outline:3px solid var(--sea);outline-offset:3px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.small{font-size:14px;color:var(--mut)}
+.ladder{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;position:relative;overflow:hidden}
+.ladder h2{font-size:22px;margin-bottom:14px}
+.tier{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid rgba(255,255,255,.1)}
+.tier .chip{font:500 12px/1 var(--mono);text-transform:uppercase;color:var(--blk);padding:7px 8px;border-radius:6px;min-width:78px;text-align:center}
+.tier .pts{font:500 15px var(--mono)}
+.art{display:block;width:100%;height:auto;margin:-6px 0 6px}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr);min-height:0;gap:24px;padding-top:4px}.hero h1{font-size:clamp(34px,9.4vw,52px);margin:10px 0 12px}.lede{font-size:17px;margin-bottom:18px}.steps{font-size:16px;gap:6px;margin-bottom:18px}.opts{margin-bottom:18px}.opts span{padding:0 13px}}
+</style>
+<main id="app">
+<section id="s-start" class="hero" aria-labelledby="t1">
+  <div>
+    <span class="pill">For controllers and CFOs</span>
+    <h1 id="t1">Name the answer <em>nobody else</em> thinks of.</h1>
+    <p class="lede">10 quick prompts on the close, reconciliation, reporting, AR, revenue recognition, ERPs and usage-based pricing. Any valid answer counts. Rare answers take you deeper.</p>
+    <ol class="steps">
+      <li><b>1</b><span>Read the prompt and type one answer. Typos are forgiven.</span></li>
+      <li><b>2</b><span>Not on the list? Try another. Stuck? Tap Show a hint.</span></li>
+      <li><b>3</b><span>The rarer your answer, the more points and meters you earn. Reach the Hadal zone.</span></li>
+    </ol>
+    <fieldset class="opts">
+      <legend>Timer per prompt</legend>
+      <label><input type="radio" name="tm" value="45" checked><span>45 seconds</span></label>
+      <label><input type="radio" name="tm" value="90"><span>90 seconds</span></label>
+      <label><input type="radio" name="tm" value="0"><span>No timer</span></label>
+    </fieldset>
+    <div class="cta">
+      <button class="btn" id="go" type="button">Start the dive</button>
+      <button class="btn alt" id="resume" type="button" hidden>Resume</button>
+    </div>
+    <p class="small" id="best" hidden></p>
+  </div>
+  <div class="ladder">
+    <svg class="art" viewBox="0 0 400 170" aria-hidden="true">
+      <defs><linearGradient id="beam" x1="0" x2="1"><stop offset="0" stop-color="#6AF3FF" stop-opacity=".55"/><stop offset="1" stop-color="#6AF3FF" stop-opacity="0"/></linearGradient></defs>
+      <path d="M262 92 L400 40 L400 150 Z" fill="url(#beam)"/>
+      <g class="bob">
+        <rect x="128" y="46" width="44" height="26" rx="8" fill="#D6F2F0"/>
+        <rect x="146" y="30" width="6" height="18" rx="3" fill="#D6F2F0"/>
+        <rect x="146" y="28" width="18" height="6" rx="3" fill="#D6F2F0"/>
+        <ellipse cx="180" cy="94" rx="96" ry="36" fill="#D6F2F0"/>
+        <ellipse cx="180" cy="104" rx="90" ry="22" fill="#b9e3df"/>
+        <circle cx="150" cy="90" r="13" fill="#001E2D" stroke="#60C5D9" stroke-width="5"/>
+        <circle cx="190" cy="90" r="13" fill="#001E2D" stroke="#60C5D9" stroke-width="5"/>
+        <circle cx="230" cy="90" r="13" fill="#001E2D" stroke="#60C5D9" stroke-width="5"/>
+        <circle cx="146" cy="86" r="4" fill="#6AF3FF"/><circle cx="186" cy="86" r="4" fill="#6AF3FF"/><circle cx="226" cy="86" r="4" fill="#6AF3FF"/>
+        <rect x="262" y="84" width="10" height="18" rx="4" fill="#6AF3FF"/>
+        <path d="M84 94 L64 76 L64 112 Z" fill="#9EA3FF"/>
+        <rect x="60" y="72" width="8" height="44" rx="4" fill="#D982FF"/>
+      </g>
+      <g fill="none" stroke="#D6F2F0" stroke-opacity=".6" stroke-width="2"><circle class="bub" cx="40" cy="60" r="6"/><circle class="bub b2" cx="26" cy="96" r="4"/><circle class="bub b3" cx="48" cy="128" r="3"/></g>
+    </svg>
+    <h2>How deep each answer takes you</h2>
+    <div id="ladder"></div>
+    <p class="small" style="margin:14px 0 0">Perfect run: 1,000 points, all the way to the Challenger Deep (10,935 m).</p>
+  </div>
+</section>
+
+<style>
+.play{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:28px;align-items:start;padding-top:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(20px,4vw,40px)}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:20px}
+.qn{font:500 14px var(--mono)}
+.tw{flex:1 1 140px;display:flex;align-items:center;gap:10px}
+.track{flex:1;height:8px;border-radius:8px;background:rgba(255,255,255,.15);overflow:hidden}
+#tbar{height:100%;width:100%;background:var(--eb);border-radius:8px;transition:width .2s linear}
+#tbar.low{background:#D982FF}
+#tnum{font:500 15px var(--mono);min-width:3ch;text-align:right}
+#q{font-size:clamp(28px,4.2vw,46px);letter-spacing:-.01em;margin-bottom:10px;outline:none}
+#hint{color:var(--mut);margin:0 0 22px;font-size:15px}
+form{display:flex;gap:10px;flex-wrap:wrap}
+#in{flex:1 1 150px;min-height:56px;border-radius:12px;border:2px solid rgba(255,255,255,.5);background:rgba(5,19,26,.6);color:#fff;padding:0 16px;font-size:19px}
+#in::placeholder{color:#9db3bd}
+#in:focus{border-color:var(--sea);outline:none;box-shadow:0 0 0 3px rgba(106,243,255,.35)}
+#in:disabled{opacity:.55}
+form .btn{min-height:56px;padding:0 26px}
+.row2{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}
+.ghost{background:none;border:0;color:var(--mut);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px;padding:0 4px;font-size:15px}
+.ghost:hover{color:#fff}
+.hintp{margin:10px 0 0;font:500 16px/1.6 var(--mono);color:var(--eb);letter-spacing:.06em;overflow-wrap:anywhere}
+.hintp span{color:var(--mut);letter-spacing:0;font-family:var(--sans)}
+#msg{min-height:1.5em;margin:12px 0 0;font-weight:500}
+#msg.bad{color:#ffd0f5}
+#sug{margin-top:10px}
+#sug .btn{min-height:44px;font-size:16px;background:var(--ice)}
+.shake{animation:sh .35s}
+@keyframes sh{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.gauge{position:sticky;top:16px;height:min(74vh,640px);display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px}
+.gt{position:relative;border-radius:14px;background:linear-gradient(#60C5D9,#005D8C 30%,#001E2D 65%,#05131A);box-shadow:inset 0 0 0 1px var(--line)}
+.gt i{position:absolute;left:0;right:0;top:0;border-radius:14px 14px 0 0;background:rgba(106,243,255,.28);transition:height .8s}
+.zl{position:relative;font:500 11px/1.2 var(--mono);text-transform:uppercase;color:var(--mut)}
+.zl div{position:absolute;left:0;transform:translateY(-2px);border-top:1px solid rgba(255,255,255,.25);padding-top:3px;width:100%}
+.zl div.on{color:var(--sea)}
+#sub{position:absolute;left:50%;width:46px;transform:translate(-50%,-50%);transition:top .8s cubic-bezier(.3,.7,.3,1);top:0;filter:drop-shadow(0 0 8px rgba(106,243,255,.55))}
+@media(max-width:860px){.play{grid-template-columns:minmax(0,1fr)}.gauge{display:none}}
+</style>
+<section id="s-play" hidden aria-label="Game">
+  <div class="play">
+    <div class="card">
+      <div class="meta">
+        <span class="pill" id="cat"></span>
+        <span class="qn" id="qn"></span>
+        <div class="tw" id="tw"><div class="track" aria-hidden="true"><div id="tbar"></div></div><span id="tnum" aria-hidden="true"></span></div>
+      </div>
+      <h2 id="q" tabindex="-1"></h2>
+      <p id="hint"></p>
+      <div id="ask">
+        <form id="f" autocomplete="off">
+          <label for="in" class="sr">Your answer</label>
+          <input id="in" type="text" maxlength="48" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="Type an answer" aria-describedby="msg">
+          <button class="btn" type="submit">Submit</button>
+        </form>
+        <div class="row2"><span><button class="ghost" id="hintBtn" type="button">Show a hint</button> <button class="ghost" id="skip" type="button">Skip this prompt</button></span><span class="small" id="tries"></span></div>
+        <p id="hintOut" class="hintp" aria-live="polite" hidden></p>
+      </div>
+      <p id="msg" role="status" aria-live="polite"></p>
+      <div id="sug" hidden></div>
+      <p class="sr" id="tlive" aria-live="polite"></p>
+      <div id="rev" hidden></div>
+    </div>
+    <aside class="gauge" aria-hidden="true">
+      <div class="gt"><i id="fill"></i>
+        <svg id="sub" viewBox="0 0 60 34"><rect x="20" y="2" width="16" height="10" rx="4" fill="#D6F2F0"/><ellipse cx="30" cy="20" rx="26" ry="12" fill="#D6F2F0"/><circle cx="22" cy="19" r="4.5" fill="#001E2D" stroke="#60C5D9" stroke-width="2"/><circle cx="36" cy="19" r="4.5" fill="#001E2D" stroke="#60C5D9" stroke-width="2"/><path d="M5 20 L0 13 L0 27 Z" fill="#D982FF"/><rect x="54" y="17" width="5" height="6" rx="2" fill="#6AF3FF"/></svg>
+      </div>
+      <div class="zl" id="zl"></div>
+    </aside>
+  </div>
+</section>
+
+<style>
+.rv{border-top:1px solid rgba(255,255,255,.15);margin-top:18px;padding-top:22px}
+.res{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin-bottom:6px}
+.badge{font:500 14px/1 var(--mono);text-transform:uppercase;color:var(--blk);padding:9px 10px;border-radius:8px}
+.res strong{font-size:24px;font-weight:500}
+.res .m{font:500 15px var(--mono);color:var(--sea)}
+.you{color:var(--mut);margin:4px 0 16px}
+.board{display:grid;gap:8px;margin:0 0 18px;padding:0;list-style:none}
+.board li{display:grid;grid-template-columns:86px minmax(0,1fr);gap:10px;align-items:start}
+.board .lb{font:500 11px/1 var(--mono);text-transform:uppercase;padding:6px 0;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{font-size:14px;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid transparent}
+.chips span.me{background:var(--sea);color:var(--blk);font-weight:600}
+@media(max-width:520px){.board li{grid-template-columns:minmax(0,1fr);gap:4px}.board .lb{padding:2px 0 0}}
+.bd{margin-top:22px;border-top:1px solid rgba(255,255,255,.15);padding-top:6px}
+.bd summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;color:var(--sea)}
+.bd .board{margin-top:6px}
+.fact{background:rgba(214,242,240,.08);border-left:4px solid var(--sea);border-radius:6px;padding:12px 14px;margin:0 0 20px;font-size:16px}
+.fact b{font:500 11px var(--mono);text-transform:uppercase;display:block;color:var(--sea);margin-bottom:4px}
+</style>
+
+<style>
+.end{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start;padding-top:8px}
+.big{font-family:var(--disp);font-size:clamp(56px,9vw,104px);font-weight:300;letter-spacing:-.03em;line-height:1;margin:14px 0 6px}
+.zone{font-size:24px;color:var(--sea);margin:0 0 6px}
+.bars{display:grid;gap:10px;margin:22px 0}
+.bar{display:grid;grid-template-columns:72px minmax(0,1fr) 34px;gap:10px;align-items:center;font-size:14px}
+.bar .bt{height:14px;border-radius:7px;background:rgba(255,255,255,.1);overflow:hidden}
+.bar .bt i{display:block;height:100%;border-radius:7px}
+.bar .n{font:500 14px var(--mono);text-align:right}
+.grid{font-size:22px;line-height:1.3;letter-spacing:2px;margin:6px 0 16px;white-space:pre-line}
+#shareTxt{width:100%;min-height:150px;margin-top:12px;border-radius:10px;background:rgba(5,19,26,.7);color:#fff;border:1px solid var(--line);padding:10px;font:14px/1.4 var(--mono)}
+.rows{list-style:none;margin:0;padding:0;display:grid}
+.rows li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;padding:10px 0;border-top:1px solid rgba(255,255,255,.1);font-size:15px;align-items:baseline}
+.rows .k{font:500 12px var(--mono);color:var(--mut)}
+.rows .t{font:500 11px/1 var(--mono);text-transform:uppercase;color:var(--blk);padding:5px 6px;border-radius:5px;white-space:nowrap}
+.rows .t.x{background:rgba(255,255,255,.2);color:#fff}
+.rows small{display:block;color:var(--mut);font-size:13px}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.band{margin-top:28px;background:var(--ice);color:var(--blk);border-radius:20px;padding:clamp(22px,4vw,36px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
+.band h2{font-size:clamp(24px,3vw,34px)}
+.band p{margin:8px 0 0;color:#18323d}
+.band .btn{background:var(--slate);color:#fff}
+#lmsg{grid-column:1/-1;margin:0;font-size:15px}
+@media(min-width:861px){.end>.card:first-child{position:sticky;top:16px}}
+@media(max-width:860px){.end{grid-template-columns:minmax(0,1fr)}.band{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="s-end" hidden aria-labelledby="t3">
+  <div class="end">
+    <div class="card">
+      <span class="pill">Dive complete</span>
+      <h2 id="t3" class="big" tabindex="-1"></h2>
+      <p class="zone" id="ez"></p>
+      <p class="small" id="ep"></p>
+      <div class="bars" id="bars"></div>
+      <div class="grid" id="eg" aria-hidden="true"></div>
+      <div class="cta">
+        <button class="btn" id="copy" type="button">Copy my results</button>
+        <a class="btn alt" id="li" href="https://www.linkedin.com/feed/" target="_blank" rel="noopener">Share on LinkedIn</a>
+        <button class="btn alt" id="again" type="button">Dive again</button>
+      </div>
+      <p id="cmsg" class="small" role="status" aria-live="polite"></p>
+      <label for="shareTxt" class="sr">Your results text</label>
+      <textarea id="shareTxt" readonly hidden></textarea>
+    </div>
+    <div class="card">
+      <details open>
+        <summary>Review all 10 answers</summary>
+        <ol class="rows" id="rows"></ol>
+      </details>
+    </div>
+  </div>
+  <div class="band">
+    <div>
+      <h2>Think your team can go deeper?</h2>
+      <p>Send Reconcillion to your finance, RevOps or billing team and compare depths.</p>
+    </div>
+    <button class="btn" id="copyLink" type="button">Copy the game link</button>
+    <p id="lmsg" role="status" aria-live="polite"></p>
+  </div>
+</section>
+</main>
+
+<style>
+footer{max-width:1240px;margin:0 auto;padding:20px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font:12px/1.4 var(--mono);text-transform:uppercase;color:var(--mut)}
+footer span:last-child{text-transform:none;font-family:var(--sans);font-size:13px}
+.bob{animation:bob 4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(6px)}}
+.bub{animation:up 3.5s linear infinite}.b2{animation-delay:1.2s}.b3{animation-delay:2.3s}
+@keyframes up{from{transform:translateY(40px);opacity:0}30%{opacity:1}to{transform:translateY(-50px);opacity:0}}
+</style>
+<footer><span>Reconcillion</span><span>Rarity tiers are curated estimates, not live player data. Inspired by rarity-scored word games.</span></footer>
+
+<script>
+{
+const SHARE_URL = "https://claude.ai/artifact/JrV79ud8tMeCGJqygmUi7S";
+const T = [
+  {n:"Surface", p:10, c:"#D6F2F0", e:"⬜", d:"Everyone says it"},
+  {n:"Reef",    p:30, c:"#66EEC1", e:"🟩", d:"Solid pick"},
+  {n:"Deep",    p:60, c:"#60C5D9", e:"🟦", d:"You know your stuff"},
+  {n:"Trench",  p:85, c:"#9EA3FF", e:"🟪", d:"Rare"},
+  {n:"Abyss",   p:100,c:"#D982FF", e:"💎", d:"Almost nobody says it"}
+];
+const MAXM = 10935;
+const ZONES = [[0,"Sunlight zone"],[200,"Twilight zone"],[1000,"Midnight zone"],[4000,"Abyssal zone"],[6000,"Hadal zone"]];
+
+const Q = [
+{c:"ERP", q:"Name an ERP.", f:"Gartner coined the term ERP, short for enterprise resource planning, around 1990.", a:[
+["NetSuite",0,"oracle netsuite|net suite"],
+["QuickBooks",0,"quickbooks online|qbo|quickbooks desktop|intuit quickbooks|qb|intuit"],
+["SAP",1,"sap s4hana|s4hana|s 4 hana|sap s 4 hana|sap business one|sap b1|sap erp|sap bydesign|sap ecc"],
+["Microsoft Dynamics",1,"dynamics|dynamics 365|d365|business central|dynamics gp|dynamics nav|navision|great plains|microsoft dynamics 365|dynamics ax|microsoft"],
+["Oracle",1,"oracle fusion|oracle erp|oracle cloud|oracle erp cloud|oracle e business suite|oracle ebs|ebs"],
+["Sage Intacct",2,"intacct"],
+["Sage",2,"sage 50|sage 100|sage 300|sage x3|sage 200|peachtree"],
+["Xero",2,""],
+["Workday",2,"workday financials|workday financial management"],
+["Acumatica",3,""],
+["Epicor",3,""],
+["Infor",3,"infor cloudsuite|infor m3|infor ln"],
+["Odoo",3,"openerp|open erp"],
+["JD Edwards",3,"jde|jdedwards"],
+["PeopleSoft",3,"people soft"],
+["Rillet",4,""],
+["Campfire",4,""],
+["DualEntry",4,"dual entry"],
+["Unit4",4,"unit 4"],
+["Deltek",4,"deltek costpoint|costpoint"],
+["IFS",4,""],
+["Zoho Books",3,"zoho|zoho books"],
+["FreshBooks",3,"fresh books"],
+["Certinia",3,"financialforce|financial force"],
+["Intuit Enterprise Suite",3,"enterprise suite|ies"],
+["Light",4,"light inc|light ai"],
+["Digits",4,"digits ai"],
+["Puzzle",4,"puzzle io|puzzle accounting"],
+["Wave",4,"wave accounting|wave apps"],
+["Syspro",4,""],
+["Visma",4,""],
+["Exact",4,"exact online"],
+["Tally",4,"tallyprime|tally prime"],
+["MYOB",4,""],
+["QAD",4,""],
+["ERPNext",4,"erp next|frappe"],
+["Priority",4,"priority software"]]},
+
+{c:"Reporting", q:"Name a financial statement or finance report.", f:"The three core statements connect: net income flows from the income statement into equity on the balance sheet and starts the cash flow statement.", a:[
+["Income statement",0,"p&l|pnl|profit and loss|income stmt|p l"],
+["Balance sheet",0,"statement of financial position|bs"],
+["Cash flow statement",0,"cash flow|statement of cash flows|cash flows|scf"],
+["AR aging report",1,"ar aging|aging report|aging"],
+["Trial balance",1,"tb"],
+["General ledger",2,"gl|ledger|gl detail"],
+["Budget vs. actuals",2,"bva|budget to actuals|budget vs actual|variance report|variance analysis|budget variance|budget vs actuals|budget versus actuals"],
+["KPI dashboard",2,"dashboard|metrics dashboard|kpi report|saas metrics"],
+["Statement of equity",3,"statement of shareholders equity|statement of stockholders equity|equity statement|statement of retained earnings|retained earnings statement"],
+["Deferred revenue waterfall",3,"deferred revenue rollforward|deferred revenue schedule|rev rec waterfall|revenue waterfall|revenue schedule|waterfall"],
+["ARR bridge",3,"arr waterfall|arr rollforward|mrr bridge|arr walk"],
+["Board deck",3,"board report|board package|board pack|board presentation"],
+["AP aging",3,"ap aging report"],
+["Cohort analysis",4,"cohorts|cohort report|retention cohorts"],
+["13-week cash forecast",4,"13 week cash flow|cash forecast|13 week|cash flow forecast|13 week cash flow forecast"],
+["Flux analysis",4,"flux|fluctuation analysis|flux report"],
+["Forecast",2,"financial forecast|rolling forecast|budget"],
+["10-K",3,"10k|annual report"],
+["10-Q",3,"10q|quarterly report"],
+["Revenue by customer",3,"customer revenue report"],
+["Collections report",3,"cash collections report"],
+["Expense report",3,"expenses"],
+["Audit report",3,"audit|auditors report"],
+["Close package",3,""],
+["Statement of comprehensive income",4,"comprehensive income"],
+["Notes to the financials",4,"footnotes|notes to financial statements"],
+["MD&A",4,"management discussion and analysis"],
+["Invoice register",4,"sales register|sales journal"],
+["Unit economics",4,""],
+["Pro forma statements",4,"pro forma"]]},
+
+{c:"Close", q:"Name a month-end close task.", f:"Most teams run the close from a checklist with an owner and due date for every task, from bank recs to flux analysis.", a:[
+["Bank reconciliation",0,"bank rec|reconcile bank|reconciliations|reconciliation|recs|bank reconciliations|reconcile accounts"],
+["Accruals",0,"accrue expenses|accrual entries|book accruals|accrual"],
+["Journal entries",1,"jes|je|post journal entries|journal entry|adjusting entries|adjusting journal entries"],
+["Revenue recognition",1,"rev rec|revrec|recognize revenue"],
+["Depreciation",2,"book depreciation|fixed asset depreciation|amortization"],
+["Flux analysis",2,"flux|variance analysis|fluctuation analysis|flux review"],
+["AR review",2,"review ar|ar aging review|review aging|ar reconciliation|ar rec"],
+["Financial statements",2,"prepare financials|financials|reporting|management reporting|close package"],
+["Prepaid amortization",3,"prepaids|amortize prepaids|prepaid expenses"],
+["Intercompany eliminations",3,"intercompany|eliminations|ic eliminations|consolidation|consolidations"],
+["Payroll accrual",3,"payroll|payroll reconciliation|payroll entries"],
+["AP cutoff",3,"cutoff|cut off|ap accrual|accounts payable cutoff|ap review"],
+["Close checklist sign-off",3,"checklist|close checklist|sign off|review and sign off"],
+["FX revaluation",4,"revaluation|fx|currency revaluation|remeasurement"],
+["Bad debt reserve",4,"allowance|bad debt|reserve|update allowance|bad debt review"],
+["Deferred revenue rollforward",4,"deferred revenue|deferred revenue reconciliation|deferred rev"],
+["Sales tax filing",4,"sales tax|tax filing|tax|sales tax return"],
+["Inventory count",4,"inventory|physical count|inventory reconciliation"],
+["Credit card reconciliation",2,"credit card rec|amex rec|card reconciliation"],
+["Run billing",3,"billing|invoicing|send invoices|invoice customers"],
+["Tie out subledgers",3,"subledger|subledgers|tie out|tie outs"],
+["Lock the period",3,"lock period|close the period|lock the books|period lock|close period"],
+["Board reporting",3,"board deck|board package|board report"],
+["Expense report review",3,"expense reports|expenses|expense review"],
+["Lease accounting",4,"lease|leases|asc 842"],
+["Commissions accrual",4,"commissions|commission accrual|asc 340"],
+["Stock comp",4,"stock based compensation|sbc|equity comp"]]},
+
+{c:"Reconciliation", q:"Name an account you reconcile at month-end.", f:"A bank reconciliation explains the gap between the bank statement and the cash in your books, usually timing items like deposits in transit and outstanding checks.", a:[
+["Cash",0,"bank|bank account|bank reconciliation|operating account|checking|cash account|bank rec"],
+["Accounts receivable",0,"ar|receivables|a r"],
+["Accounts payable",1,"ap|payables"],
+["Deferred revenue",1,"unearned revenue|deferred rev|contract liability|contract liabilities"],
+["Credit cards",1,"credit card|corporate card|amex|card"],
+["Prepaid expenses",2,"prepaids|prepaid|prepaid expense"],
+["Accrued liabilities",2,"accruals|accrued expenses|accrual|accrued liability"],
+["Payroll liabilities",2,"payroll|payroll clearing|payroll liability"],
+["Fixed assets",2,"pp&e|ppe|property plant and equipment|fixed asset|depreciation"],
+["Inventory",2,""],
+["Intercompany",3,"intercompany accounts|due to due from|due to|due from|ic"],
+["Sales tax payable",3,"sales tax|tax payable|sales tax liability"],
+["Customer deposits",3,"deposits|customer prepayments"],
+["Loans",3,"debt|notes payable|loan|line of credit|loc"],
+["Merchant clearing",4,"stripe clearing|clearing account|payment processor clearing|undeposited funds|merchant account|stripe balance|clearing"],
+["Unbilled receivables",4,"unbilled ar|unbilled revenue|contract asset|contract assets|accrued revenue|unbilled"],
+["Allowance for doubtful accounts",4,"allowance|bad debt reserve|doubtful accounts|ada"],
+["Equity",4,"retained earnings|apic|common stock"],
+["Income taxes payable",3,"income tax|income taxes|tax provision|income tax payable"],
+["Commissions payable",3,"accrued commissions|commissions"],
+["Investments",3,"marketable securities|short term investments|money market"],
+["Accrued bonus",4,"bonus accrual|bonuses|bonus"],
+["Lease liabilities",4,"lease liability|right of use asset|rou asset|leases"],
+["Goodwill",4,""],
+["Petty cash",4,""],
+["Suspense account",4,"suspense"],
+["Warranty reserve",4,"warranty"],
+["Accrued interest",4,"interest payable"],
+["Deferred commissions",4,"capitalized commissions|contract costs"]]},
+
+{c:"Collections", q:"Name an AR metric a controller watches.", f:"DSO is accounts receivable divided by revenue for the period, multiplied by the number of days in the period.", a:[
+["DSO",0,"days sales outstanding|days sales out"],
+["AR aging",0,"aging|aging report|ar aging report|receivables aging"],
+["Bad debt",1,"bad debt ratio|write offs|writeoffs|bad debt expense|allowance for doubtful accounts"],
+["Past due %",1,"past due|overdue|percent past due|overdue balance|delinquency rate|past due balance"],
+["Cash collected",1,"collections|cash collections|collected cash|cash received"],
+["AR turnover",2,"receivables turnover|accounts receivable turnover|ar turnover ratio|turnover ratio"],
+["Average days to pay",2,"days to pay|adp|time to pay"],
+["CEI",3,"collection effectiveness index|collections effectiveness index|collection effectiveness"],
+["Average days delinquent",3,"add|days delinquent"],
+["Unapplied cash",3,"unapplied payments|unapplied"],
+["Dispute rate",3,"disputes|disputed invoices|dispute"],
+["Best possible DSO",4,"bpdso|bp dso"],
+["Cash conversion cycle",4,"ccc"],
+["Percent current",4,"current|current percentage|current ar"],
+["AR balance",1,"ar balance|total ar|outstanding ar|open ar|receivables balance|accounts receivable"],
+["Collection rate",3,"collections rate|collection percentage"],
+["Promise-to-pay kept rate",4,"promise to pay|ptp|promises kept"],
+["Deduction days outstanding",4,"ddo"],
+["Invoice accuracy",4,"billing accuracy|invoice error rate|invoice errors"],
+["Days to invoice",4,"time to invoice|billing lag|days to bill"],
+["Auto-match rate",4,"match rate|auto match rate|cash application rate"],
+["Customer concentration",4,"concentration"],
+["Days delinquent sales outstanding",4,"ddso"]]},
+
+{c:"Board metrics", q:"Name a SaaS revenue metric on a board deck.", f:"Net revenue retention above 100% means existing customers expanded faster than they churned or downgraded.", a:[
+["ARR",0,"annual recurring revenue"],
+["MRR",0,"monthly recurring revenue"],
+["Net revenue retention",1,"nrr|ndr|net dollar retention|net retention"],
+["Churn",1,"churn rate|logo churn|revenue churn|customer churn"],
+["Gross revenue retention",2,"grr|gross retention|gdr|gross dollar retention"],
+["CAC",2,"customer acquisition cost"],
+["LTV",2,"clv|cltv|lifetime value|customer lifetime value|ltv cac|ltv to cac"],
+["ACV",2,"annual contract value|average contract value"],
+["Bookings",2,"booking|new bookings|net new arr"],
+["Gross margin",2,"gm|gross profit"],
+["Billings",3,"billing|total billings|calculated billings"],
+["RPO",3,"remaining performance obligations|remaining performance obligation|backlog|crpo"],
+["Rule of 40",3,"rule of forty|r40"],
+["Burn multiple",3,""],
+["CAC payback",3,"payback|payback period|cac payback period"],
+["Magic number",4,"sales efficiency|saas magic number"],
+["TCV",4,"total contract value"],
+["ARR per employee",4,"revenue per employee|arr per fte"],
+["Revenue growth",1,"growth|yoy growth|revenue growth rate"],
+["Revenue",1,"total revenue"],
+["Customer count",2,"customers|logos|number of customers"],
+["ARPU",2,"arpa|average revenue per user|average revenue per account"],
+["Expansion revenue",2,"expansion|expansion arr|upsell revenue"],
+["EBITDA",2,"adjusted ebitda"],
+["Burn rate",2,"burn|net burn|cash burn"],
+["Logo retention",3,"customer retention"],
+["Free cash flow",3,"fcf"],
+["Runway",3,"cash runway"],
+["Operating margin",3,"op margin"],
+["Pipeline coverage",3,"pipeline"],
+["NPS",3,"net promoter score"],
+["SaaS quick ratio",4,"quick ratio"],
+["Win rate",4,""],
+["Sales cycle length",4,"sales cycle"],
+["DSO",4,"days sales outstanding"]]},
+
+{c:"Tabs", q:"Name a system Tabs connects with.", f:"Tabs' docs list connections across CRM, ERP, e-signature, payments, banking, tax and Slack, plus an MCP connector for AI assistants.", a:[
+["Salesforce",0,"sfdc"],
+["HubSpot",0,"hubspot crm|hub spot"],
+["QuickBooks Online",0,"quickbooks|qbo|intuit"],
+["NetSuite",0,"oracle netsuite|net suite"],
+["Stripe",1,""],
+["Sage Intacct",2,"intacct|sage"],
+["DocuSign",2,"docusign clm|docu sign"],
+["Avalara",3,"avatax"],
+["PandaDoc",3,"panda doc"],
+["Anrok",4,""],
+["Adyen",4,""],
+["Rillet",3,""],
+["Campfire",3,""],
+["Slack",2,""],
+["Plaid",4,""],
+["Sphere",4,"sphere tax|getsphere"],
+["Claude and Cursor via MCP",4,"mcp|claude|cursor|claude code|tabs mcp"],
+["Gmail and Google Sheets",4,"gmail|google sheets|sheets|google workspace"]]},
+
+{c:"Rev rec", q:"Name something that complicates revenue recognition.", f:"Under ASC 606, a contract modification is treated either as a separate contract or as part of the existing one, depending on what was added and at what price.", a:[
+["Contract modifications",0,"contract changes|amendments|upgrades|downgrades|mid term changes|contract modification|modifications|upsells|amendment|upgrade"],
+["Discounts",0,"discount|discounting|promotions"],
+["Bundles",1,"bundling|bundled products|multiple performance obligations|multi element arrangements|multiple element arrangements|mea|bundle"],
+["Usage-based fees",1,"usage|usage based|usage based pricing|metered billing|overages|overage"],
+["Variable consideration",2,"variable pricing|variable fees"],
+["Refunds",2,"refund|returns|right of return|money back guarantee"],
+["Free months",2,"free trial|free period|free trials|free month|free services"],
+["Implementation fees",2,"setup fees|onboarding fees|professional services|setup fee|implementation|upfront fees"],
+["Ramp deals",3,"ramped pricing|ramps|ramp|step up pricing|escalating pricing|ramp deal"],
+["Standalone selling price",3,"ssp"],
+["Multi-year prepay",3,"prepayments|prepaid|upfront payment|multi year prepaid|prepayment|annual prepay"],
+["Rebates and credits",3,"rebate|rebates|credits|service credits|sla credits"],
+["Milestones",3,"milestone billing|milestone|milestone payments"],
+["Principal vs. agent",4,"gross vs net|principal agent|principal versus agent|principal vs agent"],
+["Termination for convenience",4,"termination clauses|cancellation rights|cancel anytime|tfc|opt out clause|termination"],
+["Collectibility",4,"collectability|credit risk|collection risk"],
+["Material rights",4,"material right|renewal options"],
+["Significant financing component",4,"financing component|time value of money|sfc"],
+["Renewals",2,"renewal|auto renewals|auto renewal"],
+["Minimum commitments",2,"commitments|commits|minimums|true ups|true up|minimum commit"],
+["Customer acceptance",3,"acceptance|acceptance clauses"],
+["Pilots",3,"pilot|poc|proof of concept"],
+["Price concessions",3,"concessions|price concession"],
+["Foreign currency",3,"fx|multi currency|currency"],
+["Side letters",4,"side letter|side agreement"],
+["MFN clauses",4,"mfn|most favored nation"],
+["Bill and hold",4,"bill and hold"],
+["Consignment",4,""],
+["Breakage",4,"unused credits|expired credits|gift cards"],
+["Warranties",4,"warranty|extended warranty"],
+["Licenses vs. SaaS",4,"on premise license|term license|software licenses|functional ip|symbolic ip|licenses"],
+["Payments to customers",4,"consideration payable to customer|marketing funds|mdf"],
+["Loyalty points",4,"loyalty programs|points|loyalty"]]},
+
+{c:"Usage-based", q:"Name a company known for usage-based pricing.", f:"Intercom charges 99 cents for each customer issue its AI agent Fin resolves, one of the best-known examples of outcome-based pricing.", a:[
+["AWS",0,"amazon web services|amazon|aws lambda|ec2|s3|amazon s3|amazon bedrock|bedrock|redshift|amazon redshift"],
+["Snowflake",0,""],
+["Twilio",1,"twilio sms|twilio flex"],
+["OpenAI",1,"chatgpt|open ai|openai api|gpt"],
+["Google Cloud",1,"gcp|google cloud platform|google|gemini|google gemini"],
+["Microsoft Azure",1,"azure|microsoft|azure openai"],
+["Stripe",1,"stripe payments"],
+["Datadog",2,"data dog"],
+["MongoDB",2,"mongo|mongodb atlas|atlas"],
+["Anthropic",2,"claude|claude api"],
+["Databricks",2,"data bricks"],
+["Cloudflare",2,"cloudflare workers|workers"],
+["Zapier",2,""],
+["Vercel",2,"v0|v0 dev"],
+["Mailchimp",2,"mail chimp"],
+["DigitalOcean",2,"digital ocean"],
+["Intercom",2,"intercom fin|fin|fin ai"],
+["Salesforce Agentforce",2,"agentforce"],
+["Elastic",2,"elastic cloud|elasticsearch|elk"],
+["New Relic",2,"newrelic|new relic one"],
+["Supabase",2,"supa base"],
+["Confluent",2,"confluent cloud|kafka"],
+["Clay",2,""],
+["Google BigQuery",3,"bigquery|big query"],
+["Algolia",3,""],
+["SendGrid",3,"send grid|twilio sendgrid"],
+["Fastly",3,""],
+["Akamai",3,"linode"],
+["Netlify",3,""],
+["Heroku",3,""],
+["Render",3,""],
+["Fly.io",3,"fly io|flyio"],
+["Replicate",3,""],
+["Hugging Face",3,"huggingface"],
+["Cohere",3,""],
+["Mistral",3,"mistral ai"],
+["Perplexity",3,"perplexity ai|perplexity api"],
+["ElevenLabs",3,"eleven labs|11labs|11 labs"],
+["Lovable",3,""],
+["Replit",3,""],
+["Bolt",3,"bolt new|bolt dot new|stackblitz"],
+["Cursor",3,""],
+["Apollo",3,"apollo io"],
+["GitHub",3,"github actions|github copilot|copilot"],
+["Fivetran",3,"five tran"],
+["Segment",3,"twilio segment"],
+["Amplitude",3,""],
+["Mixpanel",3,"mix panel"],
+["PostHog",3,"post hog"],
+["Sentry",3,"sentry io"],
+["Splunk",3,"splunk cloud"],
+["Dynatrace",3,""],
+["Grafana",3,"grafana cloud|grafana labs"],
+["Auth0",3,"auth 0|okta customer identity|okta ciam"],
+["Pinecone",3,""],
+["Mailgun",3,"mail gun"],
+["Vonage",3,"nexmo"],
+["Plaid",3,""],
+["Mapbox",3,"map box"],
+["Google Maps Platform",3,"google maps|google maps api|maps api"],
+["Neon",3,"neon database|neon db"],
+["Groq",3,""],
+["Together AI",3,"together|togetherai"],
+["Fireworks AI",3,"fireworks"],
+["Modal",3,"modal labs"],
+["Square",3,"square payments|block"],
+["Adyen",3,""],
+["PayPal",3,"pay pal"],
+["HubSpot Breeze",3,"hubspot|breeze|hubspot customer agent|hubspot agents"],
+["Zendesk AI",3,"zendesk|zendesk resolutions"],
+["Sierra",3,"sierra ai"],
+["Klaviyo",3,""],
+["Bandwidth",3,"bandwidth com"],
+["Sinch",3,""],
+["Bird",3,"messagebird|message bird"],
+["Oracle Cloud",3,"oci|oracle cloud infrastructure"],
+["Make",3,"make com|integromat"],
+["Statsig",4,"stat sig"],
+["Cribl",4,""],
+["Kong",4,"kong konnect"],
+["Cypress",4,"cypress io|cypress cloud"],
+["JFrog",4,"j frog|artifactory"],
+["Agora",4,"agora io"],
+["Userpilot",4,"user pilot"],
+["Clearbit",4,"clear bit"],
+["Jasper",4,"jasper ai"],
+["Otter.ai",4,"otter|otter ai"],
+["xAI",4,"grok|x ai"],
+["Baseten",4,"base ten"],
+["RunPod",4,"run pod"],
+["DeepInfra",4,"deep infra"],
+["fal",4,"fal ai"],
+["Lambda Labs",4,"lambda cloud"],
+["CoreWeave",4,"core weave"],
+["Deepgram",4,"deep gram"],
+["AssemblyAI",4,"assembly ai|assembly"],
+["Speechmatics",4,""],
+["Clerk",4,"clerk dev"],
+["Stytch",4,""],
+["WorkOS",4,"work os|authkit"],
+["Decagon",4,""],
+["Ada",4,"ada support|ada cx"],
+["Gorgias",4,""],
+["Mux",4,""],
+["Cloudinary",4,""],
+["Imgix",4,""],
+["Telnyx",4,""],
+["Plivo",4,""],
+["Postmark",4,""],
+["Resend",4,""],
+["Railway",4,"railway app"],
+["PlanetScale",4,"planet scale"],
+["Upstash",4,""],
+["Firebase",4,""],
+["ClickHouse",4,"clickhouse cloud|click house"],
+["MotherDuck",4,"mother duck"],
+["Airbyte",4,"air byte"],
+["Hightouch",4,"high touch"],
+["dbt Labs",4,"dbt|dbt cloud"],
+["Weaviate",4,""],
+["LaunchDarkly",4,"launch darkly"],
+["Honeycomb",4,"honeycomb io"],
+["Chronosphere",4,""],
+["Sumo Logic",4,"sumologic"],
+["CircleCI",4,"circle ci"],
+["Checkr",4,""],
+["Persona",4,"withpersona"],
+["n8n",4,"n8n io|n 8 n"],
+["LiveKit",4,"live kit"],
+["Unity",4,"unity runtime fee|unity technologies"],
+["Alibaba Cloud",4,"alibaba|aliyun"]]},
+
+{c:"Finance team", q:"Name a role on a modern finance team.", f:"The controller usually owns accounting and the close. The CFO owns strategy, capital and the finance function as a whole.", a:[
+["CFO",0,"chief financial officer"],
+["Controller",0,"comptroller|financial controller"],
+["AR specialist",1,"accounts receivable specialist|ar clerk|ar analyst|accounts receivable clerk|ar manager|accounts receivable manager|ar"],
+["Accountant",1,"staff accountant|senior accountant|accountants|cpa"],
+["VP of Finance",1,"vp finance|vice president of finance|head of finance|director of finance|finance director"],
+["FP&A analyst",1,"fp&a|fpa|fp and a|financial analyst|finance analyst|fpa analyst"],
+["Bookkeeper",2,""],
+["AP specialist",2,"accounts payable specialist|ap clerk|ap analyst|ap manager|ap"],
+["Billing specialist",2,"billing manager|billing analyst|billing coordinator|billing ops|billing operations"],
+["Collections specialist",2,"collector|collections manager|credit and collections|collections analyst|collections"],
+["Revenue accountant",3,"revenue accounting manager|revenue manager|rev rec accountant|revenue accounting"],
+["Assistant controller",3,"asst controller"],
+["Treasurer",3,"treasury|treasury analyst|treasury manager"],
+["Tax manager",3,"tax accountant|tax director|head of tax|tax"],
+["Internal auditor",3,"auditor|internal audit|audit"],
+["Payroll specialist",3,"payroll|payroll manager"],
+["RevOps",3,"rev ops|revenue operations|revenue ops"],
+["Chief Accounting Officer",4,"cao"],
+["Credit manager",4,"credit analyst|credit"],
+["Deal desk",4,""],
+["Finance systems",4,"netsuite admin|business systems|systems admin|erp admin|finance systems manager"],
+["Order-to-cash manager",4,"otc manager|o2c manager|order to cash manager|order to cash"],
+["Accounting manager",2,"accounting lead"],
+["Director of Accounting",3,"accounting director"],
+["Fractional CFO",3,"part time cfo|outsourced cfo"],
+["Investor relations",3,"ir"],
+["Procurement",3,"purchasing|buyer|procurement manager"],
+["Strategic finance",3,"bizops|biz ops"],
+["Finance operations",3,"finops|fin ops"],
+["Cash application specialist",4,"cash app|cash application|cash applications specialist"],
+["Pricing manager",4,"pricing|pricing analyst|monetization"],
+["Corporate development",4,"corp dev|m and a"],
+["Equity administrator",4,"stock admin|equity admin|stock plan administrator"],
+["Finance business partner",4,"fbp"]]}
+];
+const MAXP = Q.length * 100;
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm = s => {
+  let n = String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[’']/g,"").replace(/&/g," and ").replace(/[^a-z0-9]+/g," ").trim();
+  const m = n.match(/^(the|a|an) (.+)$/);
+  if (m && m[2].length >= 3) n = m[2];
+  return n;
+};
+const dist = (a, b) => {
+  if (Math.abs(a.length - b.length) > 3) return 9;
+  const m = a.length, n = b.length, D = [];
+  for (let i = 0; i <= m; i++) { D[i] = [i]; }
+  for (let j = 0; j <= n; j++) D[0][j] = j;
+  for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) {
+    const c = a[i-1] === b[j-1] ? 0 : 1;
+    D[i][j] = Math.min(D[i-1][j] + 1, D[i][j-1] + 1, D[i-1][j-1] + c);
+    if (i > 1 && j > 1 && a[i-1] === b[j-2] && a[i-2] === b[j-1]) D[i][j] = Math.min(D[i][j], D[i-2][j-2] + 1);
+  }
+  return D[m][n];
+};
+const tolFor = L => L >= 13 ? 3 : L >= 9 ? 2 : L >= 5 ? 1 : 0;
+Q.forEach(q => {
+  q.a = q.a.map(([d, t, al, k]) => {
+    const names = [...new Set([d, ...(al ? al.split("|") : [])].map(norm).filter(Boolean))];
+    return {d, t, names, ns: names.map(x => x.replace(/ /g, "")), keys: k ? k.split("|").map(norm) : []};
+  });
+});
+const exact = (n, q) => {
+  const s = n.replace(/ /g, "");
+  for (const a of q.a) if (a.ns.includes(s)) return {a};
+  for (const a of q.a) for (const k of a.keys) if (n.includes(k)) return {a};
+  let best = null, bl = 0;
+  const pad = " " + n + " ";
+  for (const a of q.a) for (const x of a.names) if (x.length > bl && pad.includes(" " + x + " ")) { best = a; bl = x.length; }
+  if (best) best = {a: best, part: true};
+  return best;
+};
+const near = (n, q) => {
+  const s = n.replace(/ /g, ""), dg = s.replace(/\D/g, "");
+  const toks = n.split(" ").filter(t => t.length >= 5);
+  let fix = null, fr = 9, sug = null, sr = 9;
+  const head = (u, x) => u[0] === x[0] || (u[0] === x[1] && u[1] === x[0]);
+  const consider = (u, x, a) => {
+    if (u.length < 3 || x.length < 3 || !head(u, x)) return;
+    const L = Math.max(u.length, x.length), d = dist(u, x), r = d / L;
+    let tol = tolFor(Math.min(u.length, x.length));
+    const mn = Math.min(u.length, x.length);
+    if (d === 1 && mn <= 4 && ((mn >= 4 && u.length !== x.length) || [...u].sort().join("") === [...x].sort().join(""))) tol = 1;
+    if (d <= tol && r < fr) { fix = a; fr = r; }
+    else if (L >= 6 && d <= tol + 1 && r <= 0.25 && r < sr) { sug = a; sr = r; }
+    if (u.length >= 4 && x.length > u.length && x.startsWith(u)) {
+      const pr = 1 - u.length / x.length;
+      if (x === a.ns[0] && u.length >= x.length * 0.75 && pr < fr) { fix = a; fr = pr; }
+      else if (x === a.ns[0] && u.length >= x.length * 0.6 && pr < sr) { sug = a; sr = pr; }
+    }
+  };
+  for (const a of q.a) for (const x of a.ns) {
+    if (x.replace(/\D/g, "") !== dg) continue;
+    consider(s, x, a);
+  }
+  if (!fix && toks.length > 1) for (const t of toks) for (const a of q.a) for (const x of a.ns) if (x.length >= 5 && !/\d/.test(x)) consider(t, x, a);
+  return fix ? {a: fix, kind: "fixed"} : sug ? {a: sug, kind: "suggest"} : null;
+};
+const resolve = (input, q) => {
+  const n = norm(input);
+  if (!n) return null;
+  const e = exact(n, q);
+  if (e && !e.part) return {a: e.a, kind: "exact"};
+  const f = near(n, q);
+  if (e) return f && f.kind === "fixed" ? f : {a: e.a, kind: "exact"};
+  return f;
+};
+const match = (input, q) => { const r = resolve(input, q); return r && r.kind !== "suggest" ? r.a : null; };
+window.__ld = {Q, match, norm, resolve};
+
+const LS = {
+  get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e) { return null; } },
+  set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} },
+  del(k){ try { localStorage.removeItem(k); } catch(e) {} }
+};
+const pts = r => r.reduce((s, x) => s + (x && x.t >= 0 ? T[x.t].p : 0), 0);
+const meters = p => Math.round(p / MAXP * MAXM);
+const zone = m => { let z = ZONES[0][1]; for (const [d, n] of ZONES) if (m >= d) z = n; return z; };
+const frac = m => Math.sqrt(Math.min(m, MAXM) / MAXM);
+const fmt = n => n.toLocaleString("en-US");
+const mix = (a, b, t) => { const h = x => [1,3,5].map(i => parseInt(x.slice(i, i+2), 16)); const A = h(a), B = h(b); return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, "0")).join(""); };
+const STOPS = [["#0a7aa8","#005D8C"],["#005D8C","#002F46"],["#002F46","#001E2D"],["#001E2D","#05131A"],["#05131A","#020709"]];
+const paint = m => {
+  const f = frac(m) * (STOPS.length - 1), i = Math.min(Math.floor(f), STOPS.length - 2), t = f - i;
+  const r = document.documentElement.style;
+  r.setProperty("--top", mix(STOPS[i][0], STOPS[i+1][0], t));
+  r.setProperty("--bot", mix(STOPS[i][1], STOPS[i+1][1], t));
+};
+
+let st = {i: 0, r: [], tm: 45};
+let dl = 0, rem = 0, tick = null, said = {}, open = false, tries = 0;
+
+$("#ladder").innerHTML = T.slice().reverse().map(t => `<div class="tier"><span class="chip" style="background:${t.c}">${t.n}</span><span>${t.d}</span><span class="pts">+${t.p}</span></div>`).join("");
+$("#zl").innerHTML = ZONES.map(([d, n], i) => `<div data-z="${i}" style="top:${(frac(d) * 100).toFixed(1)}%">${n}<br>${fmt(d)} m</div>`).join("");
+
+const hud = () => {
+  const p = pts(st.r), m = meters(p);
+  $("#hp").textContent = fmt(p);
+  $("#hm").textContent = fmt(m) + " m";
+  const f = frac(m) * 100;
+  $("#sub").style.top = `calc(${f.toFixed(1)}% + ${f < 4 ? 18 : f > 96 ? -18 : 0}px)`;
+  $("#fill").style.height = f.toFixed(1) + "%";
+  const zi = ZONES.reduce((a, [d], i) => m >= d ? i : a, 0);
+  document.querySelectorAll("#zl div").forEach(el => el.classList.toggle("on", +el.dataset.z === zi));
+  paint(m);
+};
+const show = id => { ["s-start","s-play","s-end"].forEach(s => $("#" + s).hidden = s !== id); window.scrollTo(0, 0); };
+
+const initStart = () => {
+  const run = LS.get("ld10-run"), best = LS.get("ld10-best");
+  const ok = run && Array.isArray(run.r) && run.i > 0 && run.i < Q.length;
+  $("#resume").hidden = !ok;
+  if (ok) $("#resume").textContent = `Resume at prompt ${run.i + 1} of ${Q.length}`;
+  if (best && best.p >= 0) { $("#best").hidden = false; $("#best").textContent = `Your deepest dive: ${fmt(meters(best.p))} m (${fmt(best.p)} points).`; }
+  const tm = LS.get("ld10-tm");
+  if (tm !== null) { const el = document.querySelector(`input[name=tm][value="${tm}"]`); if (el) el.checked = true; }
+};
+const begin = resume => {
+  const tm = +document.querySelector("input[name=tm]:checked").value;
+  LS.set("ld10-tm", tm);
+  const run = LS.get("ld10-run");
+  st = resume && run ? {i: run.i, r: run.r, tm} : {i: 0, r: [], tm};
+  show("s-play");
+  hud();
+  ask();
+};
+
+const stopT = () => { clearInterval(tick); tick = null; };
+const upd = () => {
+  const left = Math.max(0, dl - Date.now()), s = Math.ceil(left / 1000);
+  $("#tbar").style.width = (left / (st.tm * 1000) * 100) + "%";
+  $("#tbar").classList.toggle("low", s <= 5);
+  $("#tnum").textContent = s + "s";
+  if ((s === 10 || s === 5) && !said[s]) { said[s] = 1; $("#tlive").textContent = s + " seconds left"; }
+  if (left <= 0) { stopT(); done(null, true); }
+};
+const startT = () => {
+  stopT(); said = {};
+  $("#tw").hidden = !st.tm;
+  if (!st.tm) return;
+  dl = Date.now() + st.tm * 1000;
+  upd();
+  tick = setInterval(upd, 200);
+};
+document.addEventListener("visibilitychange", () => {
+  if (!open || !st.tm) return;
+  if (document.hidden) { rem = dl - Date.now(); stopT(); }
+  else if (!tick) { dl = Date.now() + rem; tick = setInterval(upd, 200); }
+});
+
+const ask = () => {
+  const q = Q[st.i];
+  open = true; tries = 0;
+  $("#cat").textContent = q.c;
+  $("#qn").textContent = `Prompt ${st.i + 1} of ${Q.length}`;
+  $("#q").textContent = q.q;
+  $("#hint").textContent = `${q.a.length} answers on the board. Rarer ones are worth more.`;
+  $("#msg").textContent = ""; $("#msg").className = "";
+  $("#tries").textContent = "";
+  $("#sug").hidden = true; $("#sug").innerHTML = "";
+  $("#hintBtn").hidden = false; $("#hintOut").hidden = true; $("#hintOut").textContent = "";
+  $("#rev").hidden = true; $("#rev").innerHTML = "";
+  $("#ask").hidden = false;
+  const inp = $("#in"); inp.value = ""; inp.disabled = false;
+  startT();
+  inp.focus({preventScroll: true});
+};
+
+const done = (a, timeout, typed, kind) => {
+  if (!open) return;
+  open = false; stopT();
+  $("#sug").hidden = true; $("#sug").innerHTML = "";
+  const q = Q[st.i];
+  st.r[st.i] = a ? {t: a.t, a: a.d} : {t: -1, a: ""};
+  LS.set("ld10-run", {i: st.i + 1, r: st.r});
+  hud();
+  $("#ask").hidden = true; $("#in").disabled = true; $("#tw").hidden = true;
+  const t = a ? T[a.t] : null;
+  const head = a
+    ? `<span class="badge" style="background:${t.c}">${t.n}</span><strong>+${t.p} points</strong><span class="m">+${fmt(meters(t.p))} m</span>`
+    : `<span class="badge" style="background:rgba(255,255,255,.25);color:#fff">${timeout ? "Time's up" : "Skipped"}</span><strong>+0 points</strong>`;
+  const you = a ? `You said <b>${esc(typed)}</b>${kind === "fixed" ? `. Close enough, so we counted it as <b>${esc(a.d)}</b>` : norm(typed) !== norm(a.d) ? ` (counted as ${esc(a.d)})` : ""}. ${t.d}.` : (timeout ? "The clock ran out on this one." : "No worries, on to the next.");
+  const board = [4,3,2,1,0].map(ti => {
+    const xs = q.a.filter(x => x.t === ti);
+    if (!xs.length) return "";
+    return `<li><span class="lb">${T[ti].n}</span><span class="chips">${xs.map(x => `<span${a && x === a ? ' class="me"' : ""}>${esc(x.d)}${a && x === a ? '<span class="sr"> (your answer)</span>' : ""}</span>`).join("")}</span></li>`;
+  }).join("");
+  const last = st.i === Q.length - 1;
+  const big = q.a.length > 40;
+  $("#rev").innerHTML = `<div class="rv"><div class="res">${head}</div><p class="you">${you}</p>
+    <p class="fact"><b>Did you know</b>${esc(q.f)}</p>
+    <button class="btn" id="next" type="button">${last ? "See my results" : "Next prompt"}</button>
+    <details class="bd"${big ? "" : " open"}><summary>${big ? `Show all ${q.a.length} answers` : "The answer board"}</summary><ul class="board">${board}</ul></details></div>`;
+  $("#rev").hidden = false;
+  $("#msg").textContent = a ? `${t.n}: plus ${t.p} points.` : (timeout ? "Time's up. No points." : "Skipped.");
+  $("#msg").className = "sr";
+  const nb = $("#next");
+  nb.addEventListener("click", next);
+  nb.focus({preventScroll: true});
+  if (window.innerWidth < 860) $("#rev").scrollIntoView({block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+};
+const next = () => {
+  st.i++;
+  if (st.i >= Q.length) return end();
+  window.scrollTo(0, 0);
+  ask();
+};
+
+$("#f").addEventListener("submit", e => {
+  e.preventDefault();
+  if (!open) return;
+  const inp = $("#in"), v = inp.value.trim();
+  if (!v) { $("#msg").textContent = "Type an answer first, or skip."; $("#msg").className = "bad"; return; }
+  const r = resolve(v, Q[st.i]);
+  if (r && r.kind !== "suggest") return done(r.a, false, v, r.kind);
+  tries++;
+  $("#sug").hidden = true; $("#sug").innerHTML = "";
+  if (r) {
+    $("#msg").textContent = `“${v}” isn't on the board. Did you mean ${r.a.d}?`;
+    $("#sug").innerHTML = `<button class="btn" type="button" id="yes">Yes, use ${esc(r.a.d)}</button>`;
+    $("#sug").hidden = false;
+    $("#yes").addEventListener("click", () => done(r.a, false, v, "fixed"));
+  } else $("#msg").textContent = `“${v}” isn't on the board. Try another.`;
+  $("#msg").className = "bad";
+  $("#tries").textContent = tries === 1 ? "1 miss" : tries + " misses";
+  inp.classList.remove("shake"); void inp.offsetWidth; inp.classList.add("shake");
+  inp.select();
+});
+$("#skip").addEventListener("click", () => done(null, false));
+const mask = d => d.replace(/[A-Za-z0-9]/g, (ch, i, s) => i === 0 || /[^A-Za-z0-9]/.test(s[i - 1]) ? ch : "_");
+$("#hintBtn").addEventListener("click", () => {
+  const q = Q[st.i], pick = ts => { const xs = q.a.filter(a => ts.includes(a.t)); return xs.length ? xs[Math.floor(Math.random() * xs.length)] : null; };
+  const hs = [pick([0, 1]), pick([2]), pick([3, 4])].filter(Boolean);
+  const out = $("#hintOut");
+  out.innerHTML = `<span>Try one of these: </span>${hs.map(a => esc(mask(a.d))).join(" · ")}`;
+  out.hidden = false; $("#hintBtn").hidden = true; $("#in").focus();
+});
+
+const shareText = () => {
+  const p = pts(st.r), m = meters(p);
+  const sq = Q.map((q, i) => st.r[i] && st.r[i].t >= 0 ? T[st.r[i].t].e : "⬛");
+  const rows = sq.join("");
+  return `Reconcillion\nI reached ${fmt(m)} m (${zone(m)}) with ${fmt(p)} points on 10 prompts for controllers and CFOs.\n${rows}\nCan you dive deeper?` + (SHARE_URL ? `\n${SHARE_URL}` : "");
+};
+const end = () => {
+  open = false; stopT();
+  LS.del("ld10-run");
+  const p = pts(st.r), m = meters(p), best = LS.get("ld10-best");
+  const nb = !best || p > best.p;
+  if (nb) LS.set("ld10-best", {p});
+  hud();
+  $("#t3").textContent = fmt(m) + " m";
+  $("#ez").textContent = zone(m);
+  const hits = st.r.filter(x => x && x.t >= 0).length;
+  $("#ep").textContent = `${fmt(p)} of ${fmt(MAXP)} points · ${hits} of ${Q.length} answered${nb && best ? " · New personal best" : ""}`;
+  const cnt = [4,3,2,1,0].map(ti => [T[ti], st.r.filter(x => x && x.t === ti).length]);
+  cnt.push([{n: "Missed", c: "rgba(255,255,255,.35)"}, Q.length - hits]);
+  $("#bars").innerHTML = cnt.map(([t, n]) => `<div class="bar"><span>${t.n}</span><span class="bt"><i style="width:${(n / Q.length * 100).toFixed(1)}%;background:${t.c}"></i></span><span class="n">${n}</span></div>`).join("");
+  const sq = Q.map((q, i) => st.r[i] && st.r[i].t >= 0 ? T[st.r[i].t].e : "⬛");
+  $("#eg").textContent = sq.join("");
+  $("#rows").innerHTML = Q.map((q, i) => {
+    const x = st.r[i] || {t: -1}, top = q.a.filter(y => y.t === 4)[0] || q.a.filter(y => y.t === 3)[0];
+    const tag = x.t >= 0 ? `<span class="t" style="background:${T[x.t].c}">${T[x.t].n}</span>` : `<span class="t x">Missed</span>`;
+    return `<li><span class="k">${i + 1}</span><span>${esc(q.q)}<small>${x.t >= 0 ? "You: " + esc(x.a) + " · " : ""}Deep cut: ${esc(top.d)}</small></span>${tag}</li>`;
+  }).join("");
+  if (SHARE_URL) $("#li").href = "https://www.linkedin.com/sharing/share-offsite/?url=" + encodeURIComponent(SHARE_URL);
+  $("#shareTxt").hidden = true; $("#cmsg").textContent = "";
+  show("s-end");
+  $("#t3").focus({preventScroll: true});
+};
+$("#copy").addEventListener("click", () => {
+  const txt = shareText(), ta = $("#shareTxt");
+  const fallback = () => { ta.value = txt; ta.hidden = false; ta.focus(); ta.select(); $("#cmsg").textContent = "Copy the text below, then paste it into a LinkedIn post."; };
+  try {
+    navigator.clipboard.writeText(txt).then(() => { $("#cmsg").textContent = "Copied. Paste it into a LinkedIn post."; }, fallback);
+  } catch (e) { fallback(); }
+});
+$("#copyLink").addEventListener("click", () => {
+  const done2 = t => { $("#lmsg").textContent = t; };
+  try { navigator.clipboard.writeText(SHARE_URL).then(() => done2("Game link copied."), () => done2("Copy this link: " + SHARE_URL)); }
+  catch (e) { done2("Copy this link: " + SHARE_URL); }
+});
+$("#again").addEventListener("click", () => { LS.del("ld10-run"); st = {i: 0, r: [], tm: st.tm}; hud(); initStart(); show("s-start"); $("#go").focus(); });
+$("#go").addEventListener("click", () => { LS.del("ld10-run"); begin(false); });
+$("#resume").addEventListener("click", () => begin(true));
+
+initStart();
+hud();
+}
+</script>
+</body>
+</html>
